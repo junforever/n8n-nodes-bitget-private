@@ -23,6 +23,17 @@ Configure **Bitget Private API** (`bitgetPrivateApi`) credentials with:
 
 All private requests are signed with HMAC-SHA256 Base64 (`timestamp + METHOD + requestPath + (?query) + bodyString`) and validated against `https://api.bitget.com/api/v3/account/settings` (`code === '00000'`).
 
+### Demo Trading Setup (Unified Trading Account)
+
+Before testing orders with `Environment` set to **Demo Trading (Simulation)**, make sure your Bitget Demo account has simulated funds allocated inside the **Unified Trading Account (UTA)**:
+
+1. Log in to Bitget and switch to **Bitget Demo** mode.
+2. Create a **system-generated** API key inside Demo mode (Demo API keys are separate from Production API keys) and enter its **API Key**, **Secret Key** (in `API Secret`), and **Passphrase** in the n8n credential.
+3. Navigate to **Accounts** → **Unified Trading Account** (*Cuentas → Cuenta de trading unificada*).
+4. Click the **Adjust demo trading funds** (*Ajustar fondos para demo trading*) button in the top-right corner and select the amounts you want to credit (for example, `USDT`, `USDC`, `BTC`, or `ETH`).
+
+> **Why is this required?** This node operates exclusively on **Bitget API v3 (UTA)** (`GET /api/v3/account/assets` and `POST /api/v3/trade/place-order`). Demo trading reads available balances **only** from the **Unified Trading Account**. If simulated funds exist only in the general Assets overview or classic Spot/Futures/Funding wallets, the node will report an available balance of `0` until funds are allocated inside the Unified Trading Account.
+
 ## Included Node
 
 ### Bitget Private (`bitgetPrivate`)
@@ -64,14 +75,15 @@ npm test
 
 ## Architecture
 
-- `credentials/BitgetPrivateApi.credentials.ts`: Bitget API v3 UTA credential definition, HMAC-SHA256 request signing, and credential test.
+- `credentials/BitgetPrivateApi.credentials.ts`: Bitget API v3 UTA credential definition and HMAC-SHA256 request signing.
+- `nodes/BitgetPrivate/methods/credentialTest.ts`: Programmatic credential test (`testedBy`) using the shared HMAC-SHA256 signer and surfacing exact Bitget API error codes/messages.
 - `nodes/BitgetPrivate/BitgetPrivate.node.ts`: Action node entry point.
 - `nodes/BitgetPrivate/config/markets.ts`: Extensible market registry, order types, margin modes, and category resolution.
 - `nodes/BitgetPrivate/transport/signing.ts`: Pure Web Crypto HMAC-SHA256 prehash/signature and URL/body normalization helpers.
 - `nodes/BitgetPrivate/transport/bitgetPrivateApi.ts`: Bitget v3 public and authenticated REST transport layer using `NodeApiError`.
 - `nodes/BitgetPrivate/methods/loadOptions.ts`: Dynamic dropdown loaders (`getQuoteCoins`, `getAssets`, `getHeldSpotAssets`, `getLeverageOptions`).
 - `nodes/BitgetPrivate/utils/`: Pure order validation, quantity/precision sizing, and Bitget v3 payload builders.
-- `nodes/BitgetPrivate/actions/`: Resource definitions, shared order fields, Spot/Futures `openOrder` operations, and execution router.
+- `nodes/BitgetPrivate/actions/`: Resource definitions, shared order fields, Spot (`openOrder`, `sellAsset`) and Futures (`openOrder`, `closePosition`) operations, and execution router.
 
 ## Resources
 
