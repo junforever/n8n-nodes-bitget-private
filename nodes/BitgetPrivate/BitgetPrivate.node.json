@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-bitget-private.bitgetPrivate",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Finance & Accounting"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://www.bitget.com/api-doc/uta/intro"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://www.bitget.com/api-doc/uta/intro"
+			}
+		]
+	}
+}
